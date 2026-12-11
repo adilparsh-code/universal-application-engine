@@ -7,11 +7,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm --filter @uae/contracts build && pnpm --filter @uae/api build && pnpm --filter @uae/worker build",
     "check": "pnpm -r check",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm --filter @uae/contracts lint && pnpm --filter @uae/api lint && pnpm --filter @uae/worker lint",
+    "test": "pnpm --filter @uae/contracts build && pnpm --filter @uae/contracts test && pnpm --filter @uae/api build && pnpm --filter @uae/api test && pnpm --filter @uae/worker test",
+    "typecheck": "pnpm --filter @uae/contracts typecheck && pnpm --filter @uae/api typecheck && pnpm --filter @uae/worker typecheck",
     "testRoot": "node --test"
   }
 }
