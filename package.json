@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm --filter @uae/contracts build && pnpm --filter @uae/api build && pnpm --filter @uae/worker build",
-    "check": "pnpm -r check",
+    "check": "pnpm lint && pnpm typecheck && pnpm build && pnpm test",
     "lint": "pnpm --filter @uae/contracts build && pnpm --filter @uae/contracts lint && pnpm --filter @uae/api lint && pnpm --filter @uae/worker lint",
     "test": "pnpm --filter @uae/contracts build && pnpm --filter @uae/contracts test && pnpm --filter @uae/api build && pnpm --filter @uae/api test && pnpm --filter @uae/worker test",
     "typecheck": "pnpm --filter @uae/contracts build && pnpm --filter @uae/contracts typecheck && pnpm --filter @uae/api typecheck && pnpm --filter @uae/worker typecheck",
