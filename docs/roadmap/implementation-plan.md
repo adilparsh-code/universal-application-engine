@@ -1,7 +1,7 @@
 # Implementation Plan and Release Gates
 
 **Status:** Proposed plan. Progress is not implementation completion.  
-**Current phase:** Phase 0 — repository and contract foundation.
+**Current phase:** Phase 1 — executable TypeScript workspace foundation (PR #2; CI green on commit `8bbef60`).
 
 ## Phase 0 — Foundation and discovery
 
