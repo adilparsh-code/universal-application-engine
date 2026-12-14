@@ -4,8 +4,8 @@ A cloud-first, multi-tenant SaaS foundation intended to provide reusable platfor
 
 ## Project status
 
-**Stage:** Architecture and discovery  
-**Runtime implementation:** Not started  
+**Stage:** Phase 1 workspace foundation implemented; Phase 2 tenant-isolation design in review  
+**Runtime implementation:** API/worker skeleton and shared health contract are implemented on `feat/phase-1-typescript-foundation`; clean CI passed at commit `8bbef60`. No production runtime or tenant authentication is deployed.  
 **First integration target:** AI Income Lab  
 **Repository policy:** This project is independent. Existing applications remain independently deployable and retain ownership of their current data and business logic.
 

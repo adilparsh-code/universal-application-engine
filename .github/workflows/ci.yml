@@ -1,0 +1,55 @@
+name: Documentation validation
+
+on:
+  pull_request:
+    paths:
+      - "README.md"
+      - "docs/**"
+      - ".github/workflows/ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Documentation checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Markdown files
+        uses: DavidAnson/markdownlint-cli2-action@v20
+        with:
+          globs: |
+            README.md
+            docs/**/*.md
+            .markdownlint-cli2.jsonc
+
+      - name: Validate relative documentation links
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+          roots = [Path("README.md"), *Path("docs").rglob("*.md")]
+          errors = []
+          for source in roots:
+              text = source.read_text(encoding="utf-8")
+              for target in re.findall(r'(?<!!)\[[^\]]*\]\(([^)]+)\)', text):
+                  target = target.strip().split("#", 1)[0]
+                  if not target or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("//"):
+                      continue
+                  resolved = (source.parent / target).resolve()
+                  if not resolved.exists():
+                      errors.append(f"{source}: broken link -> {target}")
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"Validated relative links in {len(roots)} Markdown files.")
+          PY
