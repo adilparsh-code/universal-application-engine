@@ -14,7 +14,7 @@ Establish the security invariants and validated contracts that must exist before
 2. Tenant IDs supplied by a request, job payload, header, or URL are selectors only. They are never authorization evidence.
 3. Every operation requires an active tenant membership or narrowly scoped service grant for the requested action.
 4. Missing, malformed, expired, revoked, or ambiguous context fails closed.
-5. Workers independently revalidate actor/service grant, tenant status, resource ownership, contract version, and idempotency before work.
+5. Workers verify job provenance and independently revalidate actor/service grant, tenant status, resource ownership, contract version, and idempotency before work.
 6. PostgreSQL RLS is defense in depth. The application authorization layer remains mandatory.
 7. No production schema, RLS policy, identity provider, or consumer integration is enabled by this phase.
 
@@ -43,6 +43,9 @@ Trusted request context
       +----> Transaction-scoped persistence
       |
       +----> Signed/validated job envelope
+                    |
+                    v
+      Authenticate producer / verify integrity
                     |
                     v
              Worker revalidation
@@ -78,11 +81,14 @@ export interface TenantJobEnvelope<TPayload = unknown> {
   readonly actor: Readonly<ActorRef>;
   readonly correlationId: string;
   readonly idempotencyKey: string;
+  readonly issuer: { readonly serviceId: string; readonly audience: string; readonly keyId: string };
+  readonly issuedAt: string;
+  readonly expiresAt: string;
   readonly payload: TPayload;
 }
 ```
 
-Implementations must validate these fields at runtime, reject unknown/unsafe payloads where appropriate, and derive `TrustedTenantContext` only after authorization. A TypeScript type is not a security boundary.
+Implementations must validate these fields at runtime, reject unknown/unsafe payloads where appropriate, and derive `TrustedTenantContext` only after authorization. A TypeScript type is not a security boundary. The `issuer` metadata is descriptive, not proof: the envelope must be protected by an authenticated producer-to-queue channel and an integrity mechanism (for example, a signature or authenticated message transport) that binds every security-relevant field, including tenant, actor, audience, expiry, contract version, idempotency key and payload. Workers must verify the expected issuer/audience, key identity, integrity and expiry before using `actor`; then re-check current membership/grant and resource authorization. Queue write permission alone must never let a publisher impersonate another authorized actor. Reject missing, invalid, expired, replayed or unknown-key provenance; support key rotation and revocation.
 
 ## Membership and grant lifecycle
 
@@ -123,6 +129,8 @@ No schema or migration is included in this PR.
 | Pooled connection reused across tenants | No context leakage |
 | Raw SQL bypass attempt | RLS blocks unauthorized rows |
 | Invalid/unknown job contract version | Reject before execution |
+| Missing, forged, expired or wrong-audience job provenance | Reject before actor lookup/use |
+| Queue publisher tries to claim another actor | Reject; producer identity must be authenticated |
 | Tenant context embedded by untrusted client | Ignore/reject; reconstruct from trusted auth |
 
 ## Delivery sequence
