@@ -28,6 +28,7 @@ jobs:
           globs: |
             README.md
             docs/**/*.md
+            .markdownlint-cli2.jsonc
 
       - name: Validate relative documentation links
         shell: bash
